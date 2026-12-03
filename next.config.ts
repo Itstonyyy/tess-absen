@@ -1,8 +1,11 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  serverExternalPackages: ["@prisma/client", ".prisma/client"],
+  /*
+   * Konfigurasi Next.js
+   */
   typescript: {
     ignoreBuildErrors: false,
   },
@@ -11,3 +14,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import("@opennextjs/cloudflare").then((m) =>
+  m.initOpenNextCloudflareForDev()
+);

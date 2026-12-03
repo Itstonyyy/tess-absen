@@ -50,3 +50,11 @@ temp/
 
 # Cleanup scripts (sesuaikan jika masih digunakan)
 # cleanup-routine-holidays.mjs
+
+# OpenNext
+.open-next
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
