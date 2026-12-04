@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import {
   CreateHolidayInput,
   UpdateHolidayInput,
@@ -11,11 +11,12 @@ export type { HolidayJenis, CreateHolidayInput, UpdateHolidayInput };
  * Get all holidays with pagination and filtering
  */
 export async function getAllHolidays(
-  page: number = 1, 
+  page: number = 1,
   limit: number = 10,
   jenis?: HolidayJenis,
   year?: string
 ) {
+  const db = getDb();
   const skip = (page - 1) * limit;
   
   const where: any = {
@@ -74,6 +75,7 @@ export async function getAllHolidays(
  * Check if a date is a holiday
  */
 export async function isHoliday(date: Date): Promise<{ isHoliday: boolean; holiday?: any }> {
+  const db = getDb();
   const holiday = await db.holidays.findFirst({
     where: {
       deletedAt: null,
@@ -100,6 +102,7 @@ export async function isHoliday(date: Date): Promise<{ isHoliday: boolean; holid
  * Get holiday statistics
  */
 export async function getHolidayStats() {
+  const db = getDb();
   const [total, nasional, khusus, rutin, collectiveLeave] = await Promise.all([
     db.holidays.count({ where: { deletedAt: null } }),
     db.holidays.count({ where: { jenis: 'nasional', deletedAt: null } }),
@@ -121,6 +124,7 @@ export async function getHolidayStats() {
  * Get holiday by ID
  */
 export async function getHolidayById(id: string) {
+  const db = getDb();
   return await db.holidays.findUnique({
     where: { id },
   });
@@ -139,6 +143,7 @@ export async function checkHolidayOverlap(
   tanggalSelesai: Date,
   excludeId?: string
 ) {
+  const db = getDb();
   const overlapping = await db.holidays.findMany({
     where: {
       deletedAt: null,
@@ -166,6 +171,7 @@ export async function checkHolidayOverlap(
  * Create new holiday
  */
 export async function createHoliday(input: CreateHolidayInput) {
+  const db = getDb();
   // Hari libur rutin adalah pola berulang (Sabtu & Minggu), tidak perlu dicek bentrok tanggal.
   if (input.jenis !== 'rutin') {
     // Check for overlapping holidays
@@ -202,6 +208,7 @@ export async function createHoliday(input: CreateHolidayInput) {
  * Update holiday
  */
 export async function updateHoliday(id: string, input: UpdateHolidayInput) {
+  const db = getDb();
   const existing = await db.holidays.findUnique({ where: { id } });
 
   if (!existing) {
@@ -237,6 +244,7 @@ export async function updateHoliday(id: string, input: UpdateHolidayInput) {
  * Delete holiday permanently (hard delete)
  */
 export async function deleteHoliday(id: string) {
+  const db = getDb();
   const existing = await db.holidays.findUnique({ where: { id } });
 
   if (!existing) {
@@ -252,6 +260,7 @@ export async function deleteHoliday(id: string) {
  * Get holidays by type
  */
 export async function getHolidaysByType(jenis: HolidayJenis) {
+  const db = getDb();
   return await db.holidays.findMany({
     where: {
       jenis,
@@ -267,6 +276,7 @@ export async function getHolidaysByType(jenis: HolidayJenis) {
  * Get holidays by type with date range filter
  */
 export async function getHolidaysByTypeAndYear(jenis: HolidayJenis, year: string) {
+  const db = getDb();
   const startDate = new Date(`${year}-01-01`);
   const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 
@@ -297,6 +307,7 @@ export async function getHolidaysByTypeAndYear(jenis: HolidayJenis, year: string
  * Get holidays within year
  */
 export async function getHolidaysByYear(year: string) {
+  const db = getDb();
   const startDate = new Date(`${year}-01-01`);
   const endDate = new Date(`${year}-12-31T23:59:59.999Z`);
 

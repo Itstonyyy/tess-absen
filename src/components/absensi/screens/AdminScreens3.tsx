@@ -2216,7 +2216,7 @@ export function PengaturanAkunAdmin() {
         if (!response.ok) {
           throw new Error("Gagal memuat profil");
         }
-        const data = await response.json();
+        const data = await response.json() as { data: AdminProfil };
         setProfil(data.data);
       } catch (err: any) {
         setError(err.message || "Gagal memuat profil");
@@ -2245,11 +2245,11 @@ export function PengaturanAkunAdmin() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || "Gagal memperbarui profil");
       }
 
-      const data = await response.json();
+      const data = await response.json() as { data: AdminProfil };
       setProfil(data.data);
       setShowSuccess(true);
     } catch (err: any) {
@@ -2413,7 +2413,7 @@ export function UbahPasswordAdmin() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || "Gagal mengubah password");
       }
 

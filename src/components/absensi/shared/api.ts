@@ -1,6 +1,12 @@
 // API client utility
 const API_BASE = '/api';
 
+export interface ApiResponse<T> {
+  data?: T;
+  message?: string;
+  error?: string;
+}
+
 /**
  * Fetch with error handling
  */
@@ -20,7 +26,7 @@ async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise
 
     try {
       if (contentType?.includes('application/json')) {
-        const errorBody = await response.json();
+        const errorBody = await response.json() as { error?: string; message?: string };
         errorMessage = errorBody.error || errorBody.message || errorMessage;
       } else {
         // Jika response bukan JSON (misal HTML error page), jangan tampilkan HTML-nya
@@ -58,10 +64,10 @@ export const holidayApi = {
       headers: { 'Content-Type': 'application/json' },
     });
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+      const error = await response.json().catch(() => ({ error: 'Unknown error' } as { error?: string })) as { error?: string };
       throw new Error(error.error || 'API request failed');
     }
-    return response.json();
+    return response.json() as Promise<any>;
   },
 
   /** Create new holiday */

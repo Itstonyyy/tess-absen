@@ -57,6 +57,7 @@ interface MonitoringStats {
   cuti: number;
   tidakHadir: number;
   lembur: number;
+  tepatWaktu: number;
 }
 
 interface PengajuanRow {
@@ -137,7 +138,7 @@ export function DashboardAdmin({
           throw new Error('Gagal mengambil data monitoring');
         }
 
-        const monitoringData = await monitoringResponse.json();
+        const monitoringData = await monitoringResponse.json() as { stats?: MonitoringStats; tidakHadirList?: unknown[]; total?: number } & Record<string, unknown>;
 
         // Fetch total active employee count
         const employeesResponse = await fetch('/api/admin/employees?isActive=true', {
@@ -146,12 +147,25 @@ export function DashboardAdmin({
         });
         let totalKaryawan = monitoringData.total || 0;
         if (employeesResponse.ok) {
-          const empData = await employeesResponse.json();
+          const empData = await employeesResponse.json() as { total?: number };
           totalKaryawan = empData.total || 0;
         }
 
         // Set KPI stats from monitoring data (defensif: field bisa kosong/undefined)
-        const stats = monitoringData?.stats ?? {};
+        const statsRaw = monitoringData?.stats;
+        const stats: MonitoringStats = statsRaw
+          ? {
+              total: statsRaw.total ?? 0,
+              hadir: statsRaw.hadir ?? 0,
+              terlambat: statsRaw.terlambat ?? 0,
+              izin: statsRaw.izin ?? 0,
+              sakit: statsRaw.sakit ?? 0,
+              cuti: statsRaw.cuti ?? 0,
+              tidakHadir: statsRaw.tidakHadir ?? 0,
+              lembur: statsRaw.lembur ?? 0,
+              tepatWaktu: statsRaw.tepatWaktu ?? 0,
+            }
+          : { total: 0, hadir: 0, terlambat: 0, izin: 0, sakit: 0, cuti: 0, tidakHadir: 0, lembur: 0, tepatWaktu: 0 };
         const rawHadir = stats.hadir || 0;
         const rawTerlambat = stats.terlambat || 0;
 
@@ -167,8 +181,9 @@ export function DashboardAdmin({
         });
 
         // Set list of absent employees
-        if (Array.isArray(monitoringData?.tidakHadirList)) {
-          setAbsentEmployees(monitoringData.tidakHadirList);
+        const rawAbsentList = monitoringData?.tidakHadirList;
+        if (Array.isArray(rawAbsentList)) {
+          setAbsentEmployees(rawAbsentList as AbsentEmployee[]);
         } else {
           setAbsentEmployees([]);
         }
@@ -180,8 +195,8 @@ export function DashboardAdmin({
         });
 
         if (chartResponse.ok) {
-          const chartDataResult = await chartResponse.json();
-          setChartData(chartDataResult.data || []);
+          const chartDataResult = await chartResponse.json() as { data?: { label: string; hadir: number; terlambat: number }[] };
+          setChartData((chartDataResult.data || []).map((d: { label: string; hadir: number; terlambat: number }) => ({ hari: d.label, tgl: '', persen: null })));
         } else {
           // Fallback to empty array on error
           setChartData([]);
@@ -194,8 +209,8 @@ export function DashboardAdmin({
         });
 
         if (leaveResponse.ok) {
-          const leaveData = await leaveResponse.json();
-          setLeaveStats(leaveData.data);
+          const leaveData = await leaveResponse.json() as { data: LeaveStats };
+          setLeaveStats(leaveData.data ?? null);
         }
 
         // Fetch latest pengajuan (pengajuan terbaru, semua status - sesuai halaman Persetujuan Pengajuan)
@@ -205,7 +220,7 @@ export function DashboardAdmin({
         });
 
         if (pengajuanResponse.ok) {
-          const pengajuanData = await pengajuanResponse.json();
+          const pengajuanData = await pengajuanResponse.json() as { data?: any[] };
           setPendingPengajuan(
             (pengajuanData.data || []).map((p: any) => ({
               id: p.id,

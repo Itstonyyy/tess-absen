@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { quizSubmitSchema } from '@/validations/attendance.validation';
 import { getTodayStartInJakarta, getTomorrowEndInJakarta } from '@/lib/utils';
 
@@ -23,8 +23,9 @@ export async function POST(
   }
 
   try {
+    const db = getDb();
     const params = await context.params;
-    const body = await request.json();
+    const body = await request.json() as { answer?: string };
     const validatedData = quizSubmitSchema.parse({
       quizId: params.id,
       answer: body.answer,

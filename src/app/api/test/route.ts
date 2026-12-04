@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   try {
+    const db = getDb();
     // Test database connection
     const employees = await db.employees.findMany({ take: 5 });
     return NextResponse.json({

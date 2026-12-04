@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 /**
  * GET /api/admin/jabatans/[id]
@@ -17,6 +17,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   try {
+    const db = getDb();
     const { id } = await params;
 
     const jabatan = await db.jabatans.findUnique({
@@ -60,6 +61,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   }
 
   try {
+    const db = getDb();
     const { id } = await params;
 
     // Check if jabatan is being used by any employee

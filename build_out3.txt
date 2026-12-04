@@ -1,0 +1,106 @@
+
+> sistem-absensi-yayasan-al-maghfirah@0.2.1 build
+> prisma generate && next build
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+warn Preview feature "driverAdapters" is deprecated. The functionality can be used without specifying it as a preview feature.
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 186ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 1766ms
+Using secrets defined in .dev.vars
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+src/app/api/admin/profile/route.ts(40,13): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/app/api/admin/profile/route.ts(40,19): error TS2339: Property 'email' does not exist on type 'unknown'.
+src/app/api/admin/profile/route.ts(40,26): error TS2339: Property 'telepon' does not exist on type 'unknown'.
+src/app/api/attendance-corrections/route.ts(51,56): error TS18046: 'body' is of type 'unknown'.
+src/app/api/auth/profile/route.ts(47,13): error TS2339: Property 'name' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,19): error TS2339: Property 'email' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,26): error TS2339: Property 'telepon' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,35): error TS2339: Property 'tempatLahir' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,48): error TS2339: Property 'tanggalLahir' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,62): error TS2339: Property 'alamat' does not exist on type 'unknown'.
+src/app/api/auth/profile/route.ts(47,70): error TS2339: Property 'fotoUrl' does not exist on type 'unknown'.
+src/app/api/gps/validate/route.ts(112,24): error TS18046: 'body' is of type 'unknown'.
+src/app/api/gps/validate/route.ts(120,19): error TS18046: 'body' is of type 'unknown'.
+src/app/api/quizzes/[id]/submit/route.ts(31,15): error TS18046: 'body' is of type 'unknown'.
+src/components/absensi/AbsensiApp.tsx(73,15): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/AbsensiApp.tsx(74,15): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/LoginScreen.tsx(55,18): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/LoginScreen.tsx(61,24): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/LoginScreen.tsx(63,13): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/LoginScreen.tsx(64,15): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/LoginScreen.tsx(65,16): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(96,27): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(336,21): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(337,23): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(338,18): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(366,25): error TS18046: 'err' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(404,25): error TS18046: 'err' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(781,24): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens1.tsx(911,37): error TS18046: 'result' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(112,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<JabatanOption[]>'.
+src/components/absensi/screens/AdminScreens2.tsx(546,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<JabatanOption[]>'.
+src/components/absensi/screens/AdminScreens2.tsx(570,23): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(631,26): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(989,27): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1249,24): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1298,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1563,18): error TS18046: 'statsData' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1564,24): error TS18046: 'submissionsData' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1762,21): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<Jabatan[]>'.
+src/components/absensi/screens/AdminScreens2.tsx(1783,25): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1817,25): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens2.tsx(1821,33): error TS18046: 'newJabatan' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens3.tsx(381,27): error TS2339: Property 'nama' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(382,28): error TS2339: Property 'jenis' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(383,33): error TS2339: Property 'keterangan' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(384,23): error TS2339: Property 'tanggalMulai' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(385,43): error TS2339: Property 'tanggalMulai' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(388,23): error TS2339: Property 'tanggalSelesai' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(389,43): error TS2339: Property 'tanggalSelesai' does not exist on type '{}'.
+src/components/absensi/screens/AdminScreens3.tsx(2220,19): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens3.tsx(2249,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens3.tsx(2253,17): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/AdminScreens3.tsx(2417,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(147,29): error TS18046: 'monitoringData' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(150,27): error TS18046: 'empData' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(154,39): error TS2339: Property 'stats' does not exist on type '{}'.
+src/components/absensi/screens/DashboardAdmin.tsx(170,43): error TS2339: Property 'tidakHadirList' does not exist on type '{}'.
+src/components/absensi/screens/DashboardAdmin.tsx(171,45): error TS2339: Property 'tidakHadirList' does not exist on type '{}'.
+src/components/absensi/screens/DashboardAdmin.tsx(184,24): error TS18046: 'chartDataResult' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(198,25): error TS18046: 'leaveData' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(210,14): error TS18046: 'pengajuanData' is of type 'unknown'.
+src/components/absensi/screens/DashboardAdmin.tsx(224,63): error TS2339: Property 'data' does not exist on type '{}'.
+src/components/absensi/screens/DashboardAdmin.tsx(224,86): error TS2339: Property 'data' does not exist on type '{}'.
+src/components/absensi/screens/PengajuanScreen.tsx(201,25): error TS18046: 'error' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(112,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(116,15): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(223,19): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(260,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(264,17): error TS18046: 'data' is of type 'unknown'.
+src/components/absensi/screens/ProfilScreens.tsx(511,25): error TS18046: 'errorData' is of type 'unknown'.
+src/components/absensi/screens/RiwayatScreens.tsx(222,25): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<WorkSchedule | null>'.
+src/components/absensi/screens/RiwayatScreens.tsx(581,25): error TS18046: 'errorBody' is of type 'unknown'.
+src/components/absensi/screens/RiwayatScreens.tsx(584,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<{ data: LeaveRequestListItem[]; total: number; page: number; limit: number; totalPages: number; } | null>'.
+src/components/absensi/shared/api.ts(24,24): error TS18046: 'errorBody' is of type 'unknown'.
+src/components/absensi/shared/api.ts(24,43): error TS18046: 'errorBody' is of type 'unknown'.
+src/components/absensi/shared/api.ts(62,23): error TS18046: 'error' is of type 'unknown'.
+Failed to type check.
+

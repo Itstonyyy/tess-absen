@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import {
   CreateWorkScheduleInput,
   UpdateWorkScheduleInput
@@ -9,8 +9,9 @@ import { isRoutineHoliday } from './routine-holiday.service';
  * Get all work schedules with pagination
  */
 export async function getAllWorkSchedules(page: number = 1, limit: number = 10) {
+  const db = getDb();
   const skip = (page - 1) * limit;
-  
+
   const [schedules, total] = await Promise.all([
     db.work_schedules.findMany({
       skip,
@@ -56,6 +57,7 @@ export async function getAllWorkSchedules(page: number = 1, limit: number = 10) 
  * Get work schedule by ID
  */
 export async function getWorkScheduleById(id: string) {
+  const db = getDb();
   const result = await db.work_schedules.findUnique({
     where: { id },
     include: {
@@ -80,6 +82,7 @@ export async function getWorkScheduleById(id: string) {
  * Get default work schedule
  */
 export async function getDefaultWorkSchedule() {
+  const db = getDb();
   const result = await db.work_schedules.findFirst({
     where: {
       isDefault: true,
@@ -107,6 +110,7 @@ export async function getDefaultWorkSchedule() {
  * Create new work schedule with single employee
  */
 export async function createWorkSchedule(input: CreateWorkScheduleInput) {
+  const db = getDb();
   // Check for duplicate namaJadwal
   const existingName = await db.work_schedules.findUnique({
     where: { namaJadwal: input.namaJadwal },
@@ -162,6 +166,7 @@ export async function createWorkSchedule(input: CreateWorkScheduleInput) {
  * Update work schedule
  */
 export async function updateWorkSchedule(id: string, input: UpdateWorkScheduleInput) {
+  const db = getDb();
   const existing = await db.work_schedules.findUnique({
     where: { id },
     include: {
@@ -175,7 +180,7 @@ export async function updateWorkSchedule(id: string, input: UpdateWorkScheduleIn
       },
     },
   });
-  
+
   if (!existing) {
     throw new Error('Jadwal kerja tidak ditemukan');
   }
@@ -251,8 +256,9 @@ export async function updateWorkSchedule(id: string, input: UpdateWorkScheduleIn
  * Delete (hard delete) work schedule
  */
 export async function deleteWorkSchedule(id: string) {
+  const db = getDb();
   const existing = await db.work_schedules.findUnique({ where: { id } });
-  
+
   if (!existing) {
     throw new Error('Jadwal kerja tidak ditemukan');
   }
@@ -273,8 +279,9 @@ export async function deleteWorkSchedule(id: string) {
  * If isDefault is true, sets the specified schedule as default and removes default from others
  */
 export async function setDefaultSchedule(id: string, isDefault: boolean = true) {
+  const db = getDb();
   const schedule = await db.work_schedules.findUnique({ where: { id } });
-  
+
   if (!schedule) {
     throw new Error('Jadwal kerja tidak ditemukan');
   }
@@ -306,6 +313,7 @@ export async function setDefaultSchedule(id: string, isDefault: boolean = true) 
  * Returns employee's custom schedule if exists, otherwise returns default schedule
  */
 export async function getWorkScheduleByEmployeeId(employeeId: string) {
+  const db = getDb();
   // First try to get special (employee-specific) schedule for this employee
   // Note: Custom schedules have employeeId set AND isDefault = false
   const specialSchedule = await db.work_schedules.findFirst({
@@ -343,6 +351,7 @@ export async function getWorkScheduleByEmployeeId(employeeId: string) {
  * Check if a date is a holiday
  */
 export async function isHoliday(date: Date): Promise<boolean> {
+  const db = getDb();
   const dateStr = date.toISOString().split('T')[0];
 
   // Exclude routine holidays (jenis='rutin'): their stored range
@@ -409,6 +418,7 @@ export async function getOrCreateDefaultWorkSchedule() {
     },
   };
 
+  const db = getDb();
   try {
     const created = await db.work_schedules.create({
       data: {
@@ -479,6 +489,7 @@ export async function updateDefaultWorkSchedule(input: {
   const defaultSchedule = await getOrCreateDefaultWorkSchedule();
 
   // Keep exactly one default schedule.
+  const db = getDb();
   await db.work_schedules.updateMany({
     where: { isDefault: true, id: { not: defaultSchedule.id } },
     data: { isDefault: false },
@@ -517,6 +528,7 @@ export async function updateDefaultWorkSchedule(input: {
  * Get all holidays within a date range
  */
 export async function getHolidaysInRange(startDate: Date, endDate: Date) {
+  const db = getDb();
   return await db.holidays.findMany({
     where: {
       deletedAt: null,
@@ -541,6 +553,7 @@ export async function getHolidaysInRange(startDate: Date, endDate: Date) {
  * Get holiday statistics
  */
 export async function getHolidaysStats() {
+  const db = getDb();
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 1);
   const end = new Date(now.getFullYear(), 11, 31);

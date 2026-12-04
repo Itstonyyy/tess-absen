@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
 import { checkOutSchema } from '@/validations/attendance.validation';
 import { processCheckOut, getTodayAttendance } from '@/services/attendance.service';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { getTodayStartInJakarta, getTomorrowEndInJakarta } from '@/lib/utils';
 
 /**
@@ -10,6 +10,7 @@ import { getTodayStartInJakarta, getTomorrowEndInJakarta } from '@/lib/utils';
  * Get today's attendance for the authenticated employee (for check-out page)
  */
 export async function GET(request: NextRequest) {
+  const db = getDb();
   const authResult = await authenticate(request, ['karyawan']);
 
   if (!authResult.isAuthenticated) {
@@ -70,6 +71,7 @@ export async function GET(request: NextRequest) {
  * - Check-out time validation uses Asia/Jakarta timezone (must be after 17:00 WIB)
  */
 export async function POST(request: NextRequest) {
+  const db = getDb();
   const authResult = await authenticate(request, ['karyawan']);
 
   if (!authResult.isAuthenticated) {

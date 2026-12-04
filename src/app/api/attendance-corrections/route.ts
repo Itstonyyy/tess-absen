@@ -44,8 +44,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Pengguna tidak ditemukan' }, { status: 404 });
     }
 
-    // Parse body
-    const body = await request.json();
+    // Parse body with type annotation
+    const body = await request.json() as { employeeId?: string; tanggal?: string; jenisKoreksi?: string; jamMasukBaru?: string; jamPulangBaru?: string; deskripsi?: string };
 
     // Determine if admin is creating correction for another employee
     const isCreatingByAdmin = user.role === 'admin' && body.employeeId;

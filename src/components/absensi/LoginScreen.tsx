@@ -49,7 +49,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json() as { error?: string; user: { role: string; id: string; name: string; email: string } };
 
       if (!response.ok) {
         setError(data.error || "Login gagal");

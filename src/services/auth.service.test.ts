@@ -1,24 +1,37 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { login, getUserById, changePassword, clearLoginAttempts } from './auth.service';
-import * as auth from '@/lib/auth';
-import { db } from '@/lib/db';
+// Vitest globals available via globals: true in vitest.config.ts
+// No explicit imports from 'vitest' to avoid Node v24 / vitest 5.x compatibility issues
 
-// Mock dependencies before imports are resolved
+// Hoisted mock store for Prisma client – survives getDb() cache() calls between tests
+const employees = {
+  findFirst: vi.fn(),
+  findUnique: vi.fn(),
+  update: vi.fn(),
+};
+
+// Mock factories return spy instances we keep references to so we can configure them per-test
+const verifyPasswordMock = vi.fn();
+const generateTokenMock = vi.fn();
+const hashPasswordMock = vi.fn();
+
 vi.mock('@/lib/db', () => ({
-  db: {
-    employee: {
-      findFirst: vi.fn(),
-      findUnique: vi.fn(),
-      update: vi.fn(),
-    },
-  },
+  getDb: vi.fn(() => ({ employees })),
 }));
 
 vi.mock('@/lib/auth', () => ({
-  verifyPassword: vi.fn(),
-  generateToken: vi.fn(),
-  hashPassword: vi.fn(),
+  verifyPassword: verifyPasswordMock,
+  generateToken: generateTokenMock,
+  hashPassword: hashPasswordMock,
 }));
+
+let login, getUserById, changePassword, clearLoginAttempts;
+
+beforeAll(async () => {
+  const mod = await import('./auth.service');
+  login = mod.login;
+  getUserById = mod.getUserById;
+  changePassword = mod.changePassword;
+  clearLoginAttempts = mod.clearLoginAttempts;
+});
 
 describe('Auth Service', () => {
   beforeEach(() => {
@@ -41,12 +54,12 @@ describe('Auth Service', () => {
         passwordHash: 'hashedPassword',
         isActive: true,
         nip: 'ADMIN-001',
-        jabatan: 'Administrator',
+        jabatan: { kode: 'ADM', nama: 'Administrator' },
       };
 
-      (db.employees.findFirst as any).mockResolvedValue(mockEmployee as any);
-      (auth.verifyPassword as any).mockResolvedValue(true);
-      (auth.generateToken as any).mockReturnValue('mock-token');
+      employees.findFirst.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(true);
+      generateTokenMock.mockReturnValue('mock-token');
 
       const result = await login({
         identifier: 'admin@example.com',
@@ -68,17 +81,15 @@ describe('Auth Service', () => {
         passwordHash: 'hashedPassword',
         isActive: true,
         nip: 'YAM-001',
-        jabatan: 'Staf Program',
+        jabatan: { kode: 'STF', nama: 'Staf Program' },
       };
 
-      (db.employees.findFirst as any).mockResolvedValue(mockEmployee as any);
-      (auth.verifyPassword as any).mockResolvedValue(false);
+      employees.findFirst.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(false);
 
-      await expect(login({
-        identifier: 'user@example.com',
-        password: 'wrongpassword',
-        rememberMe: false,
-      })).rejects.toThrow('Email/NIP atau password tidak valid');
+      await expect(
+        login({ identifier: 'user@example.com', password: 'wrongpassword', rememberMe: false })
+      ).rejects.toThrow('Email/NIP atau password tidak valid');
     });
 
     it('should reject login for inactive user', async () => {
@@ -90,31 +101,26 @@ describe('Auth Service', () => {
         passwordHash: 'hashedPassword',
         isActive: false,
         nip: 'YAM-002',
-        jabatan: 'Staf Program',
+        jabatan: { kode: 'STF', nama: 'Staf Program' },
       };
 
-      (db.employees.findFirst as any).mockResolvedValue(mockEmployee as any);
+      employees.findFirst.mockResolvedValue(mockEmployee);
 
-      await expect(login({
-        identifier: 'inactive@example.com',
-        password: 'password123',
-        rememberMe: false,
-      })).rejects.toThrow('Akun tidak aktif. Mohon hubungi admin.');
+      await expect(
+        login({ identifier: 'inactive@example.com', password: 'password123', rememberMe: false })
+      ).rejects.toThrow('Akun tidak aktif. Mohon hubungi admin.');
     });
 
     it('should reject login when user not found', async () => {
-      (db.employees.findFirst as any).mockResolvedValue(null);
+      employees.findFirst.mockResolvedValue(null);
 
-      await expect(login({
-        identifier: 'nonexistent@example.com',
-        password: 'password123',
-        rememberMe: false,
-      })).rejects.toThrow('Email/NIP atau password tidak valid');
+      await expect(
+        login({ identifier: 'nonexistent@example.com', password: 'password123', rememberMe: false })
+      ).rejects.toThrow('Email/NIP atau password tidak valid');
     });
 
     it('should lock account after 5 failed attempts', async () => {
-      // First, make 5 failed attempts
-      (db.employees.findFirst as any).mockResolvedValue({
+      const mockEmployee = {
         id: 'emp-1',
         email: 'test@example.com',
         name: 'Test User',
@@ -122,30 +128,25 @@ describe('Auth Service', () => {
         passwordHash: 'hashedPassword',
         isActive: true,
         nip: 'YAM-003',
-        jabatan: 'Staf Program',
-      });
-      (auth.verifyPassword as any).mockResolvedValue(false);
+        jabatan: { kode: 'STF', nama: 'Staf Program' },
+      };
 
+      employees.findFirst.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(false);
+
+      // Exhaust 5 failed attempts
       for (let i = 0; i < 5; i++) {
         try {
-          await login({
-            identifier: 'test@example.com',
-            password: 'wrongpassword',
-            rememberMe: false,
-          });
-        } catch (e) {
-          // Expected to fail
-        }
+          await login({ identifier: 'test@example.com', password: 'wrongpassword', rememberMe: false });
+        } catch {}
       }
 
-      // Now try with correct password (but account should be locked)
-      (auth.verifyPassword as any).mockResolvedValue(true);
+      // Now correct password but account locked
+      verifyPasswordMock.mockResolvedValue(true);
 
-      await expect(login({
-        identifier: 'test@example.com',
-        password: 'correctpassword',
-        rememberMe: false,
-      })).rejects.toThrow('Terlalu banyak percobaan login. Silakan coba lagi setelah 15 menit.');
+      await expect(
+        login({ identifier: 'test@example.com', password: 'correctpassword', rememberMe: false })
+      ).rejects.toThrow('Terlalu banyak percobaan login. Silakan coba lagi setelah 15 menit.');
     });
 
     it('should allow NIP login for employees', async () => {
@@ -157,19 +158,14 @@ describe('Auth Service', () => {
         passwordHash: 'hashedPassword',
         isActive: true,
         nip: 'YAM-001',
-        jabatan: 'Staf Program',
+        jabatan: { kode: 'STF', nama: 'Staf Program' },
       };
 
-      (db.employees.findFirst as any).mockResolvedValue(mockEmployee as any);
-      (auth.verifyPassword as any).mockResolvedValue(true);
-      (auth.generateToken as any).mockReturnValue('mock-token');
+      employees.findFirst.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(true);
+      generateTokenMock.mockReturnValue('mock-token');
 
-      const result = await login({
-        identifier: 'YAM-001',
-        password: 'password123',
-        rememberMe: false,
-      });
-
+      const result = await login({ identifier: 'YAM-001', password: 'password123', rememberMe: false });
       expect(result.user.id).toBe('emp-1');
     });
   });
@@ -184,18 +180,20 @@ describe('Auth Service', () => {
         isActive: true,
       };
 
-      (db.employees.findUnique as any).mockResolvedValue(mockEmployee as any);
+      employees.findUnique.mockResolvedValue(mockEmployee);
 
       const result = await getUserById('emp-1');
-
-      expect(result).toEqual(mockEmployee);
+      expect(result.id).toBe('emp-1');
+      expect(result.email).toBe('user@example.com');
+      expect(result.role).toBe('karyawan');
+      expect(result.isActive).toBe(true);
+      expect(result.jabatan).toBeNull();
     });
 
     it('should return null if user not found', async () => {
-      (db.employees.findUnique as any).mockResolvedValue(null);
+      employees.findUnique.mockResolvedValue(null);
 
       const result = await getUserById('nonexistent');
-
       expect(result).toBeNull();
     });
   });
@@ -207,14 +205,14 @@ describe('Auth Service', () => {
         passwordHash: 'oldHash',
       };
 
-      (db.employees.findUnique as any).mockResolvedValue(mockEmployee as any);
-      (auth.verifyPassword as any).mockResolvedValue(true);
-      (auth.hashPassword as any).mockResolvedValue('newHash');
-      (db.employees.update as any).mockResolvedValue({} as any);
+      employees.findUnique.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(true);
+      hashPasswordMock.mockResolvedValue('newHash');
+      employees.update.mockResolvedValue({} as any);
 
       await changePassword('emp-1', 'oldpassword', 'newpassword');
 
-      expect(db.employees.update).toHaveBeenCalledWith({
+      expect(employees.update).toHaveBeenCalledWith({
         where: { id: 'emp-1' },
         data: { passwordHash: 'newHash' },
       });
@@ -226,10 +224,12 @@ describe('Auth Service', () => {
         passwordHash: 'oldHash',
       };
 
-      (db.employees.findUnique as any).mockResolvedValue(mockEmployee as any);
-      (auth.verifyPassword as any).mockResolvedValue(false);
+      employees.findUnique.mockResolvedValue(mockEmployee);
+      verifyPasswordMock.mockResolvedValue(false);
 
-      await expect(changePassword('emp-1', 'wrongpassword', 'newpassword')).rejects.toThrow('Password lama tidak valid');
+      await expect(changePassword('emp-1', 'wrongpassword', 'newpassword')).rejects.toThrow(
+        'Password lama tidak valid'
+      );
     });
   });
 });

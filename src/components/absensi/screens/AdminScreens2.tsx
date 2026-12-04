@@ -108,7 +108,7 @@ export function DataKaryawanList({ onNavigate }: { onNavigate?: (s: ScreenId, ex
       try {
         const response = await fetch('/api/admin/jabatans');
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json() as JabatanOption[];
           setJabatans(data);
         }
       } catch {
@@ -542,7 +542,7 @@ export function DataKaryawanForm({ mode, employeeId, onNavigate }: { mode: "tamb
       try {
         const response = await fetch('/api/admin/jabatans');
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json() as JabatanOption[];
           setJabatans(data);
         }
       } catch {
@@ -566,13 +566,13 @@ export function DataKaryawanForm({ mode, employeeId, onNavigate }: { mode: "tamb
         try {
           const response = await fetch(`/api/admin/employees/${employeeId}`);
           if (!response.ok) throw new Error('Gagal mengambil data karyawan');
-          const data = await response.json();
+          const data = await response.json() as { data: Employee };
           const emp = data.data;
           setEmployee(emp);
           setNama(emp.name);
           setNip(emp.nip);
-          const validJabatan = jabatans.some(j => j.kode === emp.jabatan) ? emp.jabatan : jabatans[0]?.kode || 'TK';
-          setJabatan(validJabatan);
+          const validJabatan = jabatans.some(j => j.kode === emp.jabatan) ? emp.jabatan : (jabatans[0]?.kode || 'TK');
+          setJabatan(validJabatan || 'TK');
           setEmail(emp.email);
           setTelepon(emp.telepon || '');
           setJenisKelamin(emp.jenisKelamin || 'Laki-laki');
@@ -627,7 +627,7 @@ export function DataKaryawanForm({ mode, employeeId, onNavigate }: { mode: "tamb
       if (!response.ok) {
         let errorMessage = 'Gagal menyimpan data karyawan';
         try {
-          const errorData = await response.json();
+          const errorData = await response.json() as { error?: string };
           errorMessage = errorData.error || errorMessage;
         } catch {
           errorMessage = `Server error (${response.status}): ${response.statusText}`;
@@ -985,7 +985,7 @@ export function ManajemenKuisList({ onNavigate }: { onNavigate?: (s: ScreenId, e
     try {
       const response = await fetch('/api/admin/quizzes/stats');
       if (!response.ok) return;
-      const data = await response.json();
+      const data = await response.json() as { data: { totalSubmissions?: number } };
       setTotalSubmissions(data.data?.totalSubmissions ?? 0);
     } catch {
       // Statistik adalah nilai sekunder; abaikan jika gagal.
@@ -1245,7 +1245,7 @@ export function TambahPertanyaanKuis({ mode = "create", quizId, onNavigate }: Ta
         try {
           const response = await fetch(`/api/admin/quizzes/${quizId}`);
           if (!response.ok) throw new Error('Gagal mengambil data kuis');
-          const data = await response.json();
+          const data = await response.json() as { data: Quiz };
           const quiz = data.data;
           setExistingQuiz(quiz);
           setPertanyaan(quiz.pertanyaan);
@@ -1294,7 +1294,7 @@ export function TambahPertanyaanKuis({ mode = "create", quizId, onNavigate }: Ta
       );
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || 'Gagal menyimpan kuis');
       }
 
@@ -1557,8 +1557,8 @@ export function StatistikKuis() {
         if (!statsRes.ok) throw new Error('Gagal mengambil statistik');
         if (!submissionsRes.ok) throw new Error('Gagal mengambil riwayat pengajuan');
 
-        const statsData = await statsRes.json();
-        const submissionsData = await submissionsRes.json();
+        const statsData = await statsRes.json() as { data: QuizStats };
+        const submissionsData = await submissionsRes.json() as { data: QuizSubmission[] };
 
         setStats(statsData.data);
         setSubmissions(submissionsData.data);
@@ -1758,7 +1758,7 @@ export function TambahJabatan() {
         if (!response.ok) {
           throw new Error('Gagal mengambil data jabatan');
         }
-        const data = await response.json();
+        const data = await response.json() as Jabatan[];
         setJabatans(data);
       } catch (err: any) {
         setError(err.message || 'Gagal mengambil data jabatan');
@@ -1779,7 +1779,7 @@ export function TambahJabatan() {
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = await response.json() as { error?: string };
         throw new Error(data.error || 'Gagal menghapus jabatan');
       }
 
@@ -1813,12 +1813,12 @@ export function TambahJabatan() {
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = await response.json() as { error?: string };
         throw new Error(data.error || 'Gagal menambahkan jabatan');
       }
 
-      const newJabatan = await response.json();
-      setJabatans([...jabatans, newJabatan.data]);
+      const newJabatan = await response.json() as Jabatan;
+      setJabatans([...jabatans, newJabatan]);
       setKode('');
       setNama('');
       setShowSuccess(true);

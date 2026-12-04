@@ -1,7 +1,7 @@
 // Service untuk mengelola hari libur rutin (Sabtu/Minggu)
 // Digunakan untuk absensi otomatis pada hari libur rutin
 
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 /**
  * Nama hari dalam bahasa Indonesia (array indexed by day of week)
@@ -14,6 +14,7 @@ export const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Juma
  * Digunakan untuk laporan dan pengecekan kehadiran
  */
 export async function getRoutineHolidayDays(): Promise<string[]> {
+  const db = getDb();
   const holidays = await db.holidays.findMany({
     where: {
       jenis: 'rutin',
@@ -68,6 +69,7 @@ export async function createRoutineHoliday(input: CreateRoutineHolidayInput, adm
   data?: any;
   error?: string;
 }> {
+  const db = getDb();
   try {
     const tanggalMulai = input.tanggalMulai ? new Date(input.tanggalMulai) : new Date(new Date().setHours(0, 0, 0, 0));
     const tanggalSelesai = input.tanggalSelesai ? new Date(input.tanggalSelesai) : new Date('2999-12-31');
@@ -100,6 +102,7 @@ export async function createRoutineHoliday(input: CreateRoutineHolidayInput, adm
  * Dapatkan semua hari libur rutin
  */
 export async function getRoutineHolidays(): Promise<any[]> {
+  const db = getDb();
   return await db.holidays.findMany({
     where: {
       jenis: 'rutin',
@@ -115,6 +118,7 @@ export async function getRoutineHolidays(): Promise<any[]> {
  * Dapatkan satu hari libur rutin berdasarkan ID
  */
 export async function getRoutineHolidayById(id: string): Promise<any | null> {
+  const db = getDb();
   return await db.holidays.findFirst({
     where: {
       id,
@@ -132,6 +136,7 @@ export async function updateRoutineHoliday(id: string, input: UpdateRoutineHolid
   data?: any;
   error?: string;
 }> {
+  const db = getDb();
   try {
     const updateData: any = {};
 
@@ -188,6 +193,7 @@ export async function upsertSingleRoutineHoliday(
   days: string[],
   adminId?: string
 ): Promise<{ success: boolean; data?: any; error?: string }> {
+  const db = getDb();
   try {
     const allActiveRoutines = await db.holidays.findMany({
       where: { jenis: 'rutin', deletedAt: null },
@@ -252,6 +258,7 @@ export async function deleteRoutineHoliday(id: string): Promise<{
   success: boolean;
   error?: string;
 }> {
+  const db = getDb();
   try {
     await db.holidays.update({
       where: { id },
@@ -277,6 +284,7 @@ export async function forceDeleteRoutineHoliday(id: string): Promise<{
   success: boolean;
   error?: string;
 }> {
+  const db = getDb();
   try {
     await db.holidays.delete({
       where: { id },
@@ -296,6 +304,7 @@ export async function forceDeleteRoutineHoliday(id: string): Promise<{
  * Cek apakah suatu tanggal merupakan hari libur rutin
  */
 export async function isRoutineHoliday(date: Date): Promise<boolean> {
+  const db = getDb();
   const dayOfWeek = date.getDay(); // 0 = Minggu, 6 = Sabtu
   const dayName = dayOfWeek === 0 ? 'Minggu' : dayOfWeek === 6 ? 'Sabtu' : null;
 

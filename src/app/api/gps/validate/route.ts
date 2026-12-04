@@ -109,16 +109,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const locationId = body.locationId;
+    const locationId = validated.data.locationId;
 
     let result;
     if (locationId) {
       result = await validateEmployeePosition(validated.data, locationId);
     } else {
-      result = await validatePositionAgainstAnyLocation({
-        ...validated.data,
-        accuracy: body.accuracy,
-      });
+      result = await validatePositionAgainstAnyLocation(validated.data);
     }
 
     if (!result) {

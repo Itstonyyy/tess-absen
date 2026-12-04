@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { LaporanRow, DetailLaporanRow } from '@/components/absensi/shared/data';
 import { formatTimeInJakarta } from '@/lib/utils';
 import { isRoutineHoliday, getRoutineHolidayDays, DAY_NAMES_ID } from './routine-holiday.service';
@@ -64,6 +64,7 @@ export async function getWorkingDaysForMonth(bulan: number, tahun: number): Prom
 
   // All non-routine holidays in the holiday management data that overlap
   // the month (same overlap logic as the detail report).
+  const db = getDb();
   const holidays = await db.holidays.findMany({
     where: {
       jenis: { not: 'rutin' },
@@ -144,6 +145,7 @@ export async function getAttendanceSummaryByMonth(
   bulan: number,
   tahun: number
 ): Promise<LaporanRow[]> {
+  const db = getDb();
   // Get all active employees (karyawan only)
   const employees = await db.employees.findMany({
     where: {
@@ -265,6 +267,7 @@ export async function getAttendanceDetailByEmployee(
   bulan: number,
   tahun: number
 ): Promise<DetailLaporanRow[]> {
+  const db = getDb();
   // Calculate date range for the month aligned with 17:00-UTC storage convention.
   // attendance.tanggal is stored as 17:00 UTC = 00:00 WIB of the Jakarta calendar day.
   // Jakarta month M (1-indexed) starts at 17:00 UTC of the previous month's last day.
@@ -433,6 +436,7 @@ export async function getAttendanceDetailByEmployee(
  * Get all active employees (for dropdowns in detail report)
  */
 export async function getActiveEmployees() {
+  const db = getDb();
   const employees = await db.employees.findMany({
     where: {
       role: 'karyawan',
@@ -463,6 +467,7 @@ export async function getActiveEmployees() {
  * Get months with attendance data for the current year
  */
 export async function getMonthsWithAttendanceData(tahun: number) {
+  const db = getDb();
   const months: { bulan: number; jumlahKaryawan: number }[] = [];
 
   for (let bulan = 1; bulan <= 12; bulan++) {

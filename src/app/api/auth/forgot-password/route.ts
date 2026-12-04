@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as z from 'zod';
 import { forgotPasswordSchema } from '@/validations/auth.validation';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 function getZodErrorMessage(error: z.ZodError): string {
   const issues = error.issues;
@@ -12,6 +12,7 @@ function getZodErrorMessage(error: z.ZodError): string {
 }
 
 export async function POST(request: NextRequest) {
+  const db = getDb();
   try {
     const body = await request.json();
 

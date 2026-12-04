@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
 import { randomUUID } from 'crypto';
 import {
@@ -60,14 +60,15 @@ function mapToEmployee(employee: any): Employee {
  * Get all employees with pagination, search, and filter
  */
 export async function getAllEmployees(params: EmployeeSearchParams) {
+  const db = getDb();
   const { search, jabatan, isActive, page = 1, pageSize = 10 } = params;
-  
+
   // Build where clause
   const where: any = {
     deletedAt: null, // Exclude soft-deleted employees
     role: 'karyawan', // Exclude admin accounts from employee list
   };
-  
+
   if (search) {
     where.OR = [
       { name: { contains: search, mode: 'insensitive' } },
@@ -75,18 +76,18 @@ export async function getAllEmployees(params: EmployeeSearchParams) {
       { email: { contains: search, mode: 'insensitive' } },
     ];
   }
-  
+
   if (jabatan) {
     where.jabatanKode = jabatan;
   }
-  
+
   if (isActive !== undefined) {
     where.isActive = isActive;
   }
-  
+
   // Get total count
   const total = await db.employees.count({ where });
-  
+
   // Get data with pagination
   const employees = await db.employees.findMany({
     where,
@@ -114,9 +115,9 @@ export async function getAllEmployees(params: EmployeeSearchParams) {
       updatedAt: true,
     },
   });
-  
+
   const totalPages = Math.ceil(total / pageSize);
-  
+
   return {
     data: employees.map(mapToEmployee),
     total,
@@ -130,6 +131,7 @@ export async function getAllEmployees(params: EmployeeSearchParams) {
  * Get employee by ID (excludes soft-deleted employees)
  */
 export async function getEmployeeById(id: string): Promise<Employee | null> {
+  const db = getDb();
   const employee = await db.employees.findUnique({
     where: { id },
     select: {
@@ -166,6 +168,7 @@ export async function getEmployeeById(id: string): Promise<Employee | null> {
  * Check if NIP already exists
  */
 export async function checkNipExists(nip: string, excludeId?: string): Promise<boolean> {
+  const db = getDb();
   const where: any = { nip };
   if (excludeId) {
     where.id = { not: excludeId };
@@ -178,6 +181,7 @@ export async function checkNipExists(nip: string, excludeId?: string): Promise<b
  * Check if email already exists
  */
 export async function checkEmailExists(email: string, excludeId?: string): Promise<boolean> {
+  const db = getDb();
   const where: any = { email };
   if (excludeId) {
     where.id = { not: excludeId };
@@ -190,6 +194,7 @@ export async function checkEmailExists(email: string, excludeId?: string): Promi
  * Create new employee
  */
 export async function createEmployee(input: CreateEmployeeInput): Promise<Employee> {
+  const db = getDb();
   // Hash password
   const passwordHash = await hashPassword(input.password);
 
@@ -247,6 +252,7 @@ export async function createEmployee(input: CreateEmployeeInput): Promise<Employ
  * Update employee
  */
 export async function updateEmployee(id: string, input: UpdateEmployeeInput): Promise<Employee> {
+  const db = getDb();
   // Prepare update data
   const updateData: any = {};
 
@@ -294,6 +300,7 @@ export async function updateEmployee(id: string, input: UpdateEmployeeInput): Pr
  * This avoids foreign key constraint violations with related data
  */
 export async function deleteEmployee(id: string): Promise<Employee> {
+  const db = getDb();
   const employee = await db.employees.update({
     where: { id, isActive: true }, // Only delete if active
     data: {
@@ -301,7 +308,7 @@ export async function deleteEmployee(id: string): Promise<Employee> {
       deletedAt: new Date(),
     },
   });
-  
+
   return mapToEmployee(employee);
 }
 
@@ -310,68 +317,67 @@ export async function deleteEmployee(id: string): Promise<Employee> {
  * First deletes all related data, then deletes the employee
  */
 export async function hardDeleteEmployee(id: string): Promise<Employee> {
+  const db = getDb();
+
   // Get employee data first
   const employee = await db.employees.findUnique({
     where: { id },
   });
-  
+
   if (!employee) {
     throw new Error('Employee not found');
   }
-  
-  // Delete all related data in a transaction
-  await db.$transaction(async (tx) => {
-    // 1. Soft delete leave requests where employee is requester or approver
-    // (keeping history but marking as deleted)
-    await tx.leave_requests.updateMany({
-      where: {
-        OR: [
-          { employeeId: id },
-          { approvedById: id },
-        ],
-      },
-      data: { deletedAt: new Date() },
-    });
-    
-    // 2. Delete quiz submissions
-    await tx.quiz_submissions.deleteMany({
-      where: { employeeId: id },
-    });
-    
-    // 3. Delete admin activity logs
-    await tx.admin_activity_logs.deleteMany({
-      where: { adminId: id },
-    });
-    
-    // 4. Delete attendance records (and cascade delete corrections and quiz submissions via attendance)
-    const attendances = await tx.attendances.findMany({
-      where: { employeeId: id },
-      select: { id: true },
-    });
-    
-    // Delete corrections linked to these attendances
-    if (attendances.length > 0) {
-      await tx.attendance_corrections.deleteMany({
-        where: { attendanceId: { in: attendances.map(a => a.id) } },
-      });
-    }
-    
-    // Delete attendances
-    await tx.attendances.deleteMany({
-      where: { employeeId: id },
-    });
-    
-    // 5. Delete work schedules
-    await tx.work_schedules.deleteMany({
-      where: { employeeId: id },
-    });
+
+  // Delete all related data sequentially (D1 does not support interactive transactions)
+  // 1. Soft delete leave requests where employee is requester or approver
+  await db.leave_requests.updateMany({
+    where: {
+      OR: [
+        { employeeId: id },
+        { approvedById: id },
+      ],
+    },
+    data: { deletedAt: new Date() },
   });
-  
+
+  // 2. Delete quiz submissions
+  await db.quiz_submissions.deleteMany({
+    where: { employeeId: id },
+  });
+
+  // 3. Delete admin activity logs
+  await db.admin_activity_logs.deleteMany({
+    where: { adminId: id },
+  });
+
+  // 4. Delete attendance records (and cascade delete corrections and quiz submissions via attendance)
+  const attendances = await db.attendances.findMany({
+    where: { employeeId: id },
+    select: { id: true },
+  });
+
+  // Delete corrections linked to these attendances
+  if (attendances.length > 0) {
+    await db.attendance_corrections.deleteMany({
+      where: { attendanceId: { in: attendances.map(a => a.id) } },
+    });
+  }
+
+  // Delete attendances
+  await db.attendances.deleteMany({
+    where: { employeeId: id },
+  });
+
+  // 5. Delete work schedules
+  await db.work_schedules.deleteMany({
+    where: { employeeId: id },
+  });
+
   // Now delete the employee
   const deletedEmployee = await db.employees.delete({
     where: { id },
   });
-  
+
   return mapToEmployee(deletedEmployee);
 }
 
@@ -379,6 +385,7 @@ export async function hardDeleteEmployee(id: string): Promise<Employee> {
  * Reactivate employee
  */
 export async function reactivateEmployee(id: string): Promise<Employee> {
+  const db = getDb();
   const employee = await db.employees.update({
     where: { id, isActive: false }, // Only reactivate if inactive
     data: {
@@ -386,7 +393,7 @@ export async function reactivateEmployee(id: string): Promise<Employee> {
       deletedAt: null,
     },
   });
-  
+
   return mapToEmployee(employee);
 }
 
@@ -394,8 +401,9 @@ export async function reactivateEmployee(id: string): Promise<Employee> {
  * Reset password for employee (by admin)
  */
 export async function resetEmployeePassword(id: string, newPassword: string): Promise<void> {
+  const db = getDb();
   const passwordHash = await hashPassword(newPassword);
-  
+
   await db.employees.update({
     where: { id },
     data: { passwordHash },

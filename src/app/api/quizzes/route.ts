@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 /**
  * GET /api/quizzes
@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const db = getDb();
     const quizzes = await db.quizzes.findMany({
       where: {
         deletedAt: null,

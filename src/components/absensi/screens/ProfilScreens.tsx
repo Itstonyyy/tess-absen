@@ -40,7 +40,7 @@ interface ProfilKaryawan {
   avatarColor?: string | null;
   fotoUrl?: string | null;
   tempatLahir?: string | null;
-  tanggalLahir?: Date | null;
+  tanggalLahir?: string | null;
   jenisKelamin?: string | null;
   agama?: string | null;
 }
@@ -108,11 +108,11 @@ function EditProfilModal({
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || "Gagal memperbarui profil");
       }
 
-      const data = await response.json();
+      const data = await response.json() as { user: { id: string; name: string; email: string; nip: string; jabatan: string; telepon?: string | null; tempatLahir?: string | null; tanggalLahir?: string | null; alamat?: string | null; fotoUrl?: string | null; avatarColor?: string | null } };
       onSaved(data.user);
     } catch (err: any) {
       alert(err.message || "Gagal memperbarui profil");
@@ -219,7 +219,7 @@ export function ProfilSaya() {
         if (!response.ok) {
           throw new Error("Gagal memuat profil");
         }
-        const data = await response.json();
+        const data = await response.json() as { user: { id: string; name: string; email: string; nip: string; jabatan: string; telepon?: string | null; tempatLahir?: string | null; tanggalLahir?: string | null; alamat?: string | null; fotoUrl?: string | null; avatarColor?: string | null } };
         setProfil(data.user);
       } catch (err: any) {
         setError(err.message || "Gagal memuat profil");
@@ -256,11 +256,11 @@ export function ProfilSaya() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || "Gagal mengunggah foto");
       }
 
-      const data = await response.json();
+      const data = await response.json() as { user: { id: string; name: string; email: string; nip: string; jabatan: string; telepon?: string | null; tempatLahir?: string | null; tanggalLahir?: string | null; alamat?: string | null; fotoUrl?: string | null; avatarColor?: string | null } };
       setProfil(data.user);
     } catch (err: any) {
       alert(err.message || "Gagal mengunggah foto");
@@ -303,7 +303,7 @@ export function ProfilSaya() {
     );
   }
 
-  const formatTanggalLahir = (date: Date | null | undefined) => {
+  const formatTanggalLahir = (date: string | null | undefined) => {
     if (!date) return "-";
     return new Date(date).toLocaleDateString("id-ID", {
       day: "2-digit",
@@ -507,7 +507,7 @@ export function UbahPassword() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: string };
         throw new Error(errorData.error || "Gagal mengubah password");
       }
 

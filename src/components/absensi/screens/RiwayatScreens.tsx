@@ -69,6 +69,7 @@ interface AttendanceHistoryResponse {
   total: number;
   page: number;
   totalPages: number;
+  limit?: number;
 }
 
 interface SummaryStats {
@@ -218,7 +219,7 @@ export function RiwayatKehadiran() {
       // Fetch work schedule
       const scheduleResponse = await fetch(`/api/me/schedule`);
       if (scheduleResponse.ok) {
-        const scheduleData = await scheduleResponse.json();
+        const scheduleData = await scheduleResponse.json() as WorkSchedule;
         setWorkSchedule(scheduleData);
       }
 
@@ -545,13 +546,7 @@ export function RiwayatKehadiran() {
 }
 
 export function RiwayatPengajuan() {
-  const [data, setData] = React.useState<{
-    data: LeaveRequestListItem[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  } | null>(null);
+  const [data, setData] = React.useState<LeaveRequestResponse | null>(null);
   const [filters, setFilters] = React.useState({
     jenis: '',
     status: '',
@@ -577,10 +572,10 @@ export function RiwayatPengajuan() {
         credentials: 'include',
       });
       if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({ error: 'Gagal mengambil data' }));
+        const errorBody = (await response.json().catch(() => ({ error: 'Gagal mengambil data' }))) as { error?: string };
         throw new Error(errorBody.error || 'Gagal mengambil data pengajuan');
       }
-      const result = await response.json();
+      const result = await response.json() as LeaveRequestResponse;
       setData(result);
     } catch (e: any) {
       setError(e.message || 'Terjadi kesalahan');

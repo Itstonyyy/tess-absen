@@ -92,7 +92,7 @@ export function MonitoringAbsensi() {
         if (!response.ok) {
           throw new Error('Gagal mengambil data monitoring');
         }
-        const data = await response.json();
+        const data = await response.json() as { data: MonitoringData[] };
         setMonitoringData(data.data || []);
       } catch (err: any) {
         setError(err.message || 'Gagal memuat data');
@@ -332,7 +332,7 @@ export function PersetujuanPengajuan() {
         });
         if (!response.ok) throw new Error("Gagal mengambil data pengajuan");
         
-        const data = await response.json();
+        const data = await response.json() as { data: LeaveRequestRow[]; totalPages: number; total: number };
         setRequests(data.data);
         setTotalPages(data.totalPages);
         setTotal(data.total);
@@ -362,7 +362,7 @@ export function PersetujuanPengajuan() {
         body: JSON.stringify({ status: "approved", catatanAdmin: "Disetujui" }),
       });
       if (!response.ok) {
-        const err = await response.json();
+        const err = await response.json() as { error?: string };
         throw new Error(err.error || "Gagal menyetujui");
       }
       setShowApprove(false);
@@ -400,7 +400,7 @@ export function PersetujuanPengajuan() {
         }),
       });
       if (!response.ok) {
-        const err = await response.json();
+        const err = await response.json() as { error?: string };
         throw new Error(err.error || "Gagal menolak");
       }
       setShowReject(false);
@@ -777,7 +777,7 @@ export function KoreksiAbsensi() {
       try {
         const response = await fetch('/api/admin/employees');
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json() as { data: Array<{ id: string; name: string; nip: string; jabatan: string }> };
           setEmployees(data.data || []);
         }
       } catch (error) {
@@ -905,7 +905,7 @@ export function KoreksiAbsensi() {
                     }),
                   });
 
-                  const result = await response.json();
+                  const result = await response.json() as { error?: string };
 
                   if (!response.ok) {
                     throw new Error(result.error || 'Gagal menyimpan koreksi');

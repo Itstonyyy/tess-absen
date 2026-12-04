@@ -60,6 +60,7 @@ export const validatePositionSchema = z.object({
   longitude: z.number()
     .min(-180, 'Longitude harus antara -180 dan 180')
     .max(180, 'Longitude harus antara -180 dan 180'),
+  locationId: z.string().optional(),
 });
 
 // Export types

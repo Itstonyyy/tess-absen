@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
 import { z } from 'zod';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 const createJabatanSchema = z.object({
   kode: z.string().min(1, 'Kode jabatan tidak boleh kosong'),
@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const db = getDb();
     const jabatans = await db.jabatans.findMany({
       select: {
         id: true,
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const db = getDb();
     const body = await request.json();
     const validated = createJabatanSchema.parse(body);
 

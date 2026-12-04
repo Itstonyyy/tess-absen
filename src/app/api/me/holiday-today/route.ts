@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 /**
  * GET /api/me/holiday-today
@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const db = getDb();
     // Batas-batas waktu hari ini (local server time)
     const now = new Date();
     const startOfToday = new Date(now);

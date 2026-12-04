@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { backfillLeaveAttendanceThrottled } from '@/services/leave.service';
 
 /**
@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
 }
 
 async function getOverview(request: NextRequest) {
+  const db = getDb();
   try {
     const url = new URL(request.url);
     const dateParam = url.searchParams.get('tanggal');
@@ -235,6 +236,7 @@ async function getOverview(request: NextRequest) {
 }
 
 async function getChart7Days(request: NextRequest) {
+  const db = getDb();
   try {
     const TOTAL_EMPLOYEES = await db.employees.count({
       where: { role: 'karyawan', isActive: true, deletedAt: null },
@@ -311,6 +313,7 @@ async function getChart7Days(request: NextRequest) {
 }
 
 async function getHolidayMonitoring(request: NextRequest) {
+  const db = getDb();
   try {
     const url = new URL(request.url);
     const year = parseInt(url.searchParams.get('year') || new Date().getFullYear().toString());

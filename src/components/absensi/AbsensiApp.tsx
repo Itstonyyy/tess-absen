@@ -67,7 +67,7 @@ async function checkSession(): Promise<{ isLoggedIn: boolean; role?: Role; user?
     });
 
     if (response.ok) {
-      const data = await response.json();
+      const data = await response.json() as { user: { role: Role; id: string; name: string; email: string } };
       return {
         isLoggedIn: true,
         role: data.user.role,

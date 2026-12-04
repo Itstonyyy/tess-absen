@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import {
   CheckInInput,
   CheckOutInput,
@@ -26,6 +26,7 @@ export type AttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'cuti'
  * Uses Jakarta timezone to determine "today"
  */
 export async function getTodayAttendance(employeeId: string) {
+  const db = getDb();
   // Get today's start in Jakarta timezone (as UTC Date)
   const today = getTodayStartInJakarta();
   const tomorrow = getTomorrowEndInJakarta();
@@ -54,6 +55,7 @@ export async function processCheckIn(
   employeeId: string,
   input: CheckInInput
 ) {
+  const db = getDb();
   // Get today's date in Jakarta timezone
   const today = getTodayStartInJakarta();
   const tomorrow = getTomorrowEndInJakarta();
@@ -195,6 +197,7 @@ export async function processCheckOut(
   employeeId: string,
   input: CheckOutInput
 ) {
+  const db = getDb();
   // Get today's date in Jakarta timezone
   const today = getTodayStartInJakarta();
   const tomorrow = getTomorrowEndInJakarta();
@@ -345,6 +348,7 @@ export async function processCheckInLembur(
   employeeId: string,
   input: CheckInInput
 ) {
+  const db = getDb();
   // Get today's date in Jakarta timezone
   const today = getTodayStartInJakarta();
   const tomorrow = getTomorrowEndInJakarta();
@@ -422,6 +426,7 @@ export async function processCheckOutLembur(
   employeeId: string,
   input: CheckOutInput
 ) {
+  const db = getDb();
   // Get today's date in Jakarta timezone
   const today = getTodayStartInJakarta();
   const tomorrow = getTomorrowEndInJakarta();
@@ -605,6 +610,7 @@ export async function getAttendanceHistory(
   employeeId: string,
   query: AttendanceHistoryQuery
 ) {
+  const db = getDb();
   const { startDate, endDate, status, page = 1, limit = 10 } = query;
 
   const where: any = {
@@ -832,6 +838,7 @@ function attendanceDateToJakartaString(attendanceDate: Date): string {
  * Get routine holiday days from the database (cached)
  */
 async function getRoutineHolidayDaysFromDb(): Promise<string[]> {
+  const db = getDb();
   const holidays = await db.holidays.findMany({
     where: {
       jenis: 'rutin',
@@ -890,6 +897,7 @@ export async function getAttendanceSummaryStats(
   employeeId: string,
   query: { startDate?: string; endDate?: string }
 ) {
+  const db = getDb();
   const where: any = {
     employeeId,
   };
@@ -947,6 +955,7 @@ export async function getAttendanceSummaryStats(
  * Get attendance by ID
  */
 export async function getAttendanceById(id: string) {
+  const db = getDb();
   return await db.attendances.findUnique({
     where: { id, deletedAt: null },
     include: {
@@ -979,6 +988,7 @@ export async function getAttendanceByEmployeeAndDate(
   employeeId: string,
   tanggal: Date
 ) {
+  const db = getDb();
   // Get the start of the day in Jakarta timezone for date comparison
   const tanggalStart = new Date(tanggal);
   tanggalStart.setHours(0, 0, 0, 0);
@@ -1027,6 +1037,7 @@ export async function getAllAttendances(
     limit?: number;
   }
 ) {
+  const db = getDb();
   const { startDate, endDate, status, employeeId, page = 1, limit = 10 } = options;
   const skip = (page - 1) * limit;
 

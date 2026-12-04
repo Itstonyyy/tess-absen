@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { z } from 'zod';
 import {
   CreateAttendanceCorrectionInput,
@@ -106,6 +106,7 @@ async function buildAttendanceUpdateForCorrection(
  * menampilkan data yang sudah dikoreksi.
  */
 async function applyCorrectionTimesToAttendance(correctionId: string) {
+  const db = getDb();
   const correction = await db.attendance_corrections.findUnique({
     where: { id: correctionId },
   });
@@ -132,6 +133,7 @@ export async function getAttendanceCorrections(
 ): Promise<AttendanceCorrectionResponse> {
   const { status, jenisKoreksi, adminId, page = 1, limit = 10 } = params;
   const skip = (page - 1) * limit;
+  const db = getDb();
 
   const where: any = {};
 
@@ -199,6 +201,7 @@ export async function getAttendanceCorrections(
 export async function getAttendanceCorrectionById(
   id: string
 ): Promise<any | null> {
+  const db = getDb();
   const result = await db.attendance_corrections.findUnique({
     where: { id },
     include: {
@@ -260,6 +263,7 @@ export async function createAttendanceCorrection(
     throw new Error('Data kehadiran tidak ditemukan');
   }
 
+  const db = getDb();
   // Create attendance correction
   const correction = await db.attendance_corrections.create({
     data: {
@@ -334,6 +338,7 @@ export async function createAdminAttendanceCorrection(
     throw new Error('Data kehadiran untuk karyawan tersebut pada tanggal yang dipilih tidak ditemukan. Pastikan karyawan sudah melakukan absen.');
   }
 
+  const db = getDb();
   // Create attendance correction
   const correction = await db.attendance_corrections.create({
     data: {
@@ -423,6 +428,7 @@ export async function createAdminActivityLog(params: {
   notes?: string;
   metadata?: any;
 }) {
+  const db = getDb();
   return await db.admin_activity_logs.create({
     data: {
       adminId: params.adminId,
@@ -446,6 +452,7 @@ export async function updateAttendanceCorrectionStatus(
   adminId: string,
   input: UpdateAttendanceCorrectionInput
 ): Promise<any> {
+  const db = getDb();
   const correction = await db.attendance_corrections.findUnique({
     where: { id },
     include: {

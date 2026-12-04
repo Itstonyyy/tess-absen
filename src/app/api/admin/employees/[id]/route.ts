@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import {
   updateEmployeeSchema,
   resetPasswordSchema,
@@ -144,6 +144,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const url = new URL(request.url);
     const hardDelete = url.searchParams.get('hard') === 'true';
 
+    const db = getDb();
     // Check if employee exists (include soft-deleted for hard delete)
     const existingEmployee = await db.employees.findUnique({ where: { id } });
     if (!existingEmployee) {

@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { 
   CreateGpsLocationInput, 
   UpdateGpsLocationInput,
@@ -53,6 +53,7 @@ export function validateCoordinates(
  * Get all GPS locations (admin)
  */
 export async function getAllGpsLocations() {
+  const db = getDb();
   return await db.gps_locations.findMany({
     where: {
       deletedAt: null,
@@ -67,6 +68,7 @@ export async function getAllGpsLocations() {
  * Get active GPS locations for karyawan
  */
 export async function getActiveGpsLocations() {
+  const db = getDb();
   return await db.gps_locations.findMany({
     where: {
       isActive: true,
@@ -82,6 +84,7 @@ export async function getActiveGpsLocations() {
  * Get GPS location by ID
  */
 export async function getGpsLocationById(id: string) {
+  const db = getDb();
   return await db.gps_locations.findUnique({
     where: { id },
   });
@@ -91,6 +94,7 @@ export async function getGpsLocationById(id: string) {
  * Create new GPS location
  */
 export async function createGpsLocation(input: CreateGpsLocationInput) {
+  const db = getDb();
   // Check for duplicate nama
   const existing = await db.gps_locations.findFirst({
     where: {
@@ -126,6 +130,7 @@ export async function updateGpsLocation(
   id: string,
   input: UpdateGpsLocationInput
 ) {
+  const db = getDb();
   const existing = await db.gps_locations.findUnique({
     where: { id },
   });
@@ -166,6 +171,7 @@ export async function updateGpsLocation(
  * Delete GPS location (soft delete)
  */
 export async function deleteGpsLocation(id: string) {
+  const db = getDb();
   const existing = await db.gps_locations.findUnique({
     where: { id },
   });
@@ -207,6 +213,7 @@ export async function validateEmployeePosition(
   location: { nama: string; latitude: number; longitude: number };
   accuracy?: number;
 }> {
+  const db = getDb();
   const location = await db.gps_locations.findUnique({
     where: { 
       id: locationId,
@@ -259,6 +266,7 @@ export async function validatePositionAgainstAnyLocation(
   location: { id: string; nama: string; latitude: number; longitude: number };
   accuracy?: number;
 } | null> {
+  const db = getDb();
   const activeLocations = await db.gps_locations.findMany({
     where: {
       isActive: true,
@@ -342,6 +350,7 @@ export async function validatePositionAgainstAnyLocation(
  * Get GPS coordinates of a location by ID
  */
 export async function getGpsCoordinates(id: string) {
+  const db = getDb();
   const location = await db.gps_locations.findUnique({
     where: { 
       id,
@@ -371,6 +380,7 @@ export async function findNearestLocation(
   location: { id: string; nama: string; latitude: number; longitude: number; radius: number };
   distance: number;
 } | null> {
+  const db = getDb();
   const activeLocations = await db.gps_locations.findMany({
     where: {
       isActive: true,

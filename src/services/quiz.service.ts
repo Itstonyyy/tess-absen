@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { CreateQuizInput, UpdateQuizInput } from '@/validations/quiz.validation';
 
 export type Quiz = {
@@ -17,6 +17,7 @@ export type Quiz = {
 export type QuizWithAnswers = Quiz & { kunci: string; pembahasan: string };
 
 export async function getActiveQuizzes() {
+  const db = getDb();
   return await db.quizzes.findMany({
     where: {
       status: 'aktif',
@@ -40,6 +41,7 @@ export async function getActiveQuiz() {
 }
 
 export async function getQuizById(id: string, includeAnswerKey = false) {
+  const db = getDb();
   if (includeAnswerKey) {
     return await db.quizzes.findUnique({
       where: { id },
@@ -64,6 +66,7 @@ export async function getQuizById(id: string, includeAnswerKey = false) {
 }
 
 export async function createQuiz(data: CreateQuizInput) {
+  const db = getDb();
   return await db.quizzes.create({
     data: {
       ...data,
@@ -73,6 +76,7 @@ export async function createQuiz(data: CreateQuizInput) {
 }
 
 export async function updateQuiz(id: string, data: UpdateQuizInput) {
+  const db = getDb();
   return await db.quizzes.update({
     where: { id },
     data,
@@ -80,6 +84,7 @@ export async function updateQuiz(id: string, data: UpdateQuizInput) {
 }
 
 export async function softDeleteQuiz(id: string) {
+  const db = getDb();
   return await db.quizzes.update({
     where: { id },
     data: { deletedAt: new Date() },
@@ -87,6 +92,7 @@ export async function softDeleteQuiz(id: string) {
 }
 
 export async function getAllQuizzes(page = 1, pageSize = 10, search = '', status = '') {
+  const db = getDb();
   const skip = (page - 1) * pageSize;
 
   const where: any = {
@@ -121,6 +127,7 @@ export async function getAllQuizzes(page = 1, pageSize = 10, search = '', status
 }
 
 export async function getQuizSubmissions(employeeId: string, limit = 10) {
+  const db = getDb();
   return await db.quiz_submissions.findMany({
     where: {
       employeeId,
@@ -146,6 +153,7 @@ export async function getQuizSubmissions(employeeId: string, limit = 10) {
 }
 
 export async function getQuizStatistics(employeeId: string) {
+  const db = getDb();
   const submissions = await getQuizSubmissions(employeeId);
 
   const total = submissions.length;
@@ -161,6 +169,7 @@ export async function getQuizStatistics(employeeId: string) {
 }
 
 export async function getAllQuizStats() {
+  const db = getDb();
   const [totalQuizzes, activeQuizzes, inactiveQuizzes, totalSubmissions, correctAnswers] =
     await Promise.all([
       db.quizzes.count({ where: { deletedAt: null } }),
@@ -194,6 +203,7 @@ export async function getAllQuizSubmissionsHistory(
   pageSize = 10,
   search = ''
 ): Promise<{ data: QuizSubmissionHistory[]; total: number; totalPages: number }> {
+  const db = getDb();
   const skip = (page - 1) * pageSize;
 
   const where: any = {

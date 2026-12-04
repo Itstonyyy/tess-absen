@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { verifyPassword, generateToken } from "@/lib/auth";
 import { LoginInput } from "@/validations/auth.validation";
 
@@ -27,6 +27,7 @@ export async function login(input: LoginInput) {
   }
 
   // Find user by email or NIP
+  const db = getDb();
   const employee = await db.employees.findFirst({
     where: {
       OR: [{ email: sanitizedIdentifier }, { nip: sanitizedIdentifier }],
@@ -104,6 +105,7 @@ export async function login(input: LoginInput) {
  * Get user by ID (for session verification)
  */
 export async function getUserById(id: string) {
+  const db = getDb();
   const employee = await db.employees.findUnique({
     where: { id },
     select: {
@@ -140,6 +142,7 @@ export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ) {
+  const db = getDb();
   const employee = await db.employees.findUnique({
     where: { id: userId },
   });
@@ -174,6 +177,7 @@ export async function changePassword(
  * Get current user profile
  */
 export async function getCurrentUserProfile(userId: string) {
+  const db = getDb();
   const employee = await db.employees.findUnique({
     where: { id: userId },
     select: {
@@ -230,6 +234,7 @@ export async function updateCurrentUserProfile(userId: string, input: {
   if (input.alamat !== undefined) updateData.alamat = input.alamat || null;
   if (input.fotoUrl !== undefined) updateData.fotoUrl = input.fotoUrl || null;
 
+  const db = getDb();
   const employee = await db.employees.update({
     where: { id: userId },
     data: updateData,

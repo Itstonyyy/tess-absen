@@ -1,9 +1,10 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 /**
  * Get admin profile by user ID
  */
 export async function getAdminProfile(userId: string) {
+  const db = getDb();
   const employee = await db.employees.findUnique({
     where: { id: userId },
     select: {
@@ -31,6 +32,7 @@ export async function updateAdminProfile(userId: string, data: {
   email: string;
   telepon?: string;
 }) {
+  const db = getDb();
   const employee = await db.employees.update({
     where: { id: userId },
     data: {

@@ -1,6 +1,6 @@
-import { db } from '@/lib/db';
-import { 
-  CreateLeaveRequestInput, 
+import { getDb } from '@/lib/db';
+import {
+  CreateLeaveRequestInput,
   UpdateLeaveRequestInput,
   LeaveRequestSearchParams,
   LeaveRequestResponse,
@@ -34,7 +34,7 @@ export async function isNonWorkingDay(date: Date): Promise<boolean> {
   if (isWeekend(date)) {
     return true;
   }
-  
+
   // Check if holiday
   const holidayResult = await isHoliday(date);
   return holidayResult.isHoliday;
@@ -47,14 +47,14 @@ export async function isNonWorkingDay(date: Date): Promise<boolean> {
 export async function countNonWorkingDays(tanggalMulai: Date, tanggalSelesai: Date): Promise<number> {
   let nonWorkingDays = 0;
   const currentDate = new Date(tanggalMulai);
-  
+
   while (currentDate <= tanggalSelesai) {
     if (await isNonWorkingDay(currentDate)) {
       nonWorkingDays++;
     }
     currentDate.setDate(currentDate.getDate() + 1);
   }
-  
+
   return nonWorkingDays;
 }
 
@@ -65,9 +65,9 @@ export async function calculateWorkingDays(tanggalMulai: Date, tanggalSelesai: D
   const totalDays = Math.ceil(
     (tanggalSelesai.getTime() - tanggalMulai.getTime()) / (1000 * 60 * 60 * 24)
   ) + 1; // Add 1 to include both start and end dates
-  
+
   const nonWorkingDays = await countNonWorkingDays(tanggalMulai, tanggalSelesai);
-  
+
   return Math.max(1, totalDays - nonWorkingDays);
 }
 
@@ -79,6 +79,7 @@ export async function getAllLeaveRequests(
 ): Promise<LeaveRequestResponse> {
   const { jenis, status, employeeId, page = 1, limit = 10 } = params;
   const skip = (page - 1) * limit;
+  const db = getDb();
 
   const where: any = {
     deletedAt: null,
@@ -155,7 +156,9 @@ export async function getLeaveRequestsByEmployee(
     startDate,
     endDate,
   } = options || {};
-  
+
+  const db = getDb();
+
   const where: any = {
     employeeId,
     deletedAt: null,
@@ -227,6 +230,7 @@ export async function getLeaveRequestsByEmployee(
  * Get leave request by ID
  */
 export async function getLeaveRequestById(id: string): Promise<any | null> {
+  const db = getDb();
   const result = await db.leave_requests.findUnique({
     where: { id, deletedAt: null },
     include: {
@@ -267,6 +271,7 @@ export async function getPendingLeaveRequests(
   limit = 10
 ): Promise<LeaveRequestResponse> {
   const skip = (page - 1) * limit;
+  const db = getDb();
 
   const [data, total] = await Promise.all([
     db.leave_requests.findMany({
@@ -329,6 +334,7 @@ export async function createLeaveRequest(
     throw new Error('Karyawan tidak ditemukan');
   }
 
+  const db = getDb();
   // Check if employee already has pending requests for the same period
   const existingPending = await db.leave_requests.findFirst({
     where: {
@@ -354,15 +360,15 @@ export async function createLeaveRequest(
     durasiHari = Math.ceil(
       (input.tanggalSelesai.getTime() - input.tanggalMulai.getTime()) / (1000 * 60 * 60 * 24)
     ) + 1;
-    
+
     if (durasiHari > MAX_LEAVE_DAYS_PER_YEAR) {
       throw new Error(`Cuti tidak boleh lebih dari ${MAX_LEAVE_DAYS_PER_YEAR} hari`);
     }
-    
+
     // Calculate working days (excluding weekends and holidays)
     const workingDays = await calculateWorkingDays(input.tanggalMulai, input.tanggalSelesai);
     durasiHari = workingDays;
-    
+
     // Check if employee has enough leave balance
     if (employee.sisaCuti < durasiHari) {
       throw new Error(`Sisa cuti (${employee.sisaCuti} hari) tidak mencukupi untuk permintaan ${durasiHari} hari kerja`);
@@ -424,6 +430,7 @@ async function createAdminActivityLog(params: {
   notes?: string;
   metadata?: any;
 }) {
+  const db = getDb();
   return await db.admin_activity_logs.create({
     data: {
       adminId: params.adminId,
@@ -476,6 +483,7 @@ async function ensureLeaveAttendanceForRequest(leaveRequest: any): Promise<numbe
   // current 17:00-UTC convention and legacy 00:00-UTC rows).
   const rangeStart = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() - 1, 17, 0, 0, 0));
   const rangeEnd = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() + 1, 17, 0, 0, 0));
+  const db = getDb();
   const existing = await db.attendances.findMany({
     where: { employeeId, tanggal: { gte: rangeStart, lt: rangeEnd }, deletedAt: null },
     select: { tanggal: true },
@@ -521,6 +529,7 @@ async function ensureLeaveAttendanceForRequest(leaveRequest: any): Promise<numbe
  * are detected by the helpers above and skipped.
  */
 export async function backfillLeaveAttendance(): Promise<number> {
+  const db = getDb();
   const approved = await db.leave_requests.findMany({
     where: { status: 'approved', deletedAt: null },
   });
@@ -557,6 +566,7 @@ export async function updateLeaveRequestStatus(
   adminId: string,
   input: UpdateLeaveRequestInput
 ): Promise<any> {
+  const db = getDb();
   const leaveRequest = await db.leave_requests.findUnique({
     where: { id, deletedAt: null },
     include: {
@@ -694,6 +704,7 @@ export async function updateLeaveRequestStatus(
  * Only pending requests can be deleted
  */
 export async function deleteLeaveRequest(id: string, employeeId: string): Promise<void> {
+  const db = getDb();
   const leaveRequest = await db.leave_requests.findUnique({
     where: { id },
   });
@@ -737,6 +748,7 @@ export async function getEmployeeLeaveBalance(year: number, employeeId: string):
   const startOfYear = new Date(`${year}-01-01`);
   const endOfYear = new Date(`${year}-12-31T23:59:59.999`);
 
+  const db = getDb();
   const approvedCutiRequests = await db.leave_requests.findMany({
     where: {
       employeeId,
@@ -767,6 +779,7 @@ export async function getEmployeeLeaveBalance(year: number, employeeId: string):
  * Used for dashboard KPI cards
  */
 export async function getLeaveStats() {
+  const db = getDb();
   const [pendingCount, totalPendingCount, approvedCount, rejectedCount, totalCount] = await Promise.all([
     db.leave_requests.count({ where: { status: 'pending' } }),
     db.leave_requests.count({ where: { status: 'pending', deletedAt: null } }),

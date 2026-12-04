@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate } from '@/lib/auth-middleware';
-import { db } from '@/lib/db';
+import { getDb } from '@/lib/db';
 
 /**
  * GET /api/admin/activity-logs
  * Get admin activity logs with filtering
  */
 export async function GET(request: NextRequest) {
+  const db = getDb();
   const authResult = await authenticate(request, ['admin']);
 
   if (!authResult.isAuthenticated) {

@@ -43,7 +43,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = await request.json() as { name?: string; email?: string; telepon?: string; tempatLahir?: string; tanggalLahir?: string; alamat?: string; fotoUrl?: string };
     const { name, email, telepon, tempatLahir, tanggalLahir, alamat, fotoUrl } = body;
 
     if (name !== undefined && !name.trim()) {
